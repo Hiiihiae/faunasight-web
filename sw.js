@@ -1,4 +1,4 @@
-const CACHE_NAME = "faunasight-v3";
+const CACHE_NAME = "faunasight-v4";
 
 const PRECACHE_URLS = [
   "./",
@@ -9,7 +9,7 @@ const PRECACHE_URLS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./models/meta.json",
-  "./models/faunanet_384.onnx",
+  "./models/faunanet_384.onnx?v=4",
   "./vendor/ort/ort.webgpu.min.js",
   "./vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
   "./vendor/ort/ort-wasm-simd-threaded.jsep.wasm",
@@ -19,7 +19,9 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then((cache) =>
+        cache.addAll(PRECACHE_URLS.map((url) => new Request(url, { cache: "reload" })))
+      )
       .then(() => self.skipWaiting())
   );
 });

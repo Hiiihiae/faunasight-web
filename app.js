@@ -1,7 +1,7 @@
 (() => {
   "use strict";
 
-  const MODEL_URL = "./models/faunanet_384.onnx";
+  const MODEL_URL = "./models/faunanet_384.onnx?v=4";
   const META_URL = "./models/meta.json";
   const SMOOTHING_WINDOW = 5;
   const RESET_TIMEOUT_MS = 1500;
@@ -287,6 +287,29 @@
     }
   }
 
+  async function createAndWarmupSession(modelBytes, provider) {
+    const sess = await ort.InferenceSession.create(modelBytes, {
+      executionProviders: [provider],
+      graphOptimizationLevel: "all",
+    });
+    const warmupTensor = new ort.Tensor("float32", inputBuffer, [1, 3, inputSize, inputSize]);
+    try {
+      const warmOut = await sess.run({ [sess.inputNames[0]]: warmupTensor });
+      const firstOut = warmOut[sess.outputNames[0]];
+      if (firstOut && typeof firstOut.dispose === "function") firstOut.dispose();
+    } catch (err) {
+      if (typeof sess.release === "function") {
+        try {
+          await sess.release();
+        } catch (_) {}
+      }
+      throw err;
+    } finally {
+      if (typeof warmupTensor.dispose === "function") warmupTensor.dispose();
+    }
+    return sess;
+  }
+
   async function initModel() {
     statusPill.textContent = "Đang tải mô hình...";
     showOverlay("Đang tải FaunaNet-384 (~47 MB) cho lần đầu...", true);
@@ -311,10 +334,7 @@
 
     if (await hasUsableWebGPU()) {
       try {
-        session = await ort.InferenceSession.create(modelBytes, {
-          executionProviders: ["webgpu"],
-          graphOptimizationLevel: "all",
-        });
+        session = await createAndWarmupSession(modelBytes, "webgpu");
         activeProvider = "webgpu";
       } catch (_) {
         session = null;
@@ -322,19 +342,9 @@
     }
 
     if (!session) {
-      session = await ort.InferenceSession.create(modelBytes, {
-        executionProviders: ["wasm"],
-        graphOptimizationLevel: "all",
-      });
+      session = await createAndWarmupSession(modelBytes, "wasm");
       activeProvider = "wasm";
     }
-
-    // Warmup 1 pass
-    const warmupTensor = new ort.Tensor("float32", inputBuffer, [1, 3, inputSize, inputSize]);
-    const warmOut = await session.run({ [session.inputNames[0]]: warmupTensor });
-    if (typeof warmupTensor.dispose === "function") warmupTensor.dispose();
-    const firstOut = warmOut[session.outputNames[0]];
-    if (firstOut && typeof firstOut.dispose === "function") firstOut.dispose();
 
     modelReady = true;
     updateStatusPill();
