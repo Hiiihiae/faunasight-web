@@ -721,9 +721,13 @@
 
   function registerServiceWorker() {
     if (!("serviceWorker" in navigator)) return;
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let refreshing = false;
+
     navigator.serviceWorker
       .register("./sw.js")
       .then((reg) => {
+        reg.update().catch(() => {});
         if (navigator.serviceWorker.controller || reg.active) {
           offlineReady = true;
           updateStatusPill();
@@ -745,6 +749,10 @@
     navigator.serviceWorker.addEventListener("controllerchange", () => {
       offlineReady = true;
       updateStatusPill();
+      if (hadController && !refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
     });
   }
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = "faunasight-v2";
+const CACHE_NAME = "faunasight-v3";
 
 const PRECACHE_URLS = [
   "./",
