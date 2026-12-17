@@ -1,15 +1,16 @@
-const CACHE_NAME = "faunasight-v4";
+const CACHE_NAME = "faunasight-v5";
 
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./style.css",
   "./app.js",
+  "./inference.worker.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
-  "./models/meta.json",
-  "./models/faunanet_384.onnx?v=4",
+  "./models/meta.json?v=5",
+  "./models/faunanet_384.onnx?v=5",
   "./vendor/ort/ort.webgpu.min.js",
   "./vendor/ort/ort-wasm-simd-threaded.jsep.mjs",
   "./vendor/ort/ort-wasm-simd-threaded.jsep.wasm",

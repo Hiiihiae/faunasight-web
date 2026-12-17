@@ -1,6 +1,7 @@
 {
   "app_name": "FaunaSight",
   "model_name": "FaunaNet-384",
+  "num_classes": 36,
   "img_size": 384,
   "mean": [
     0.485,
@@ -15,7 +16,6 @@
   "classes": [
     "Cá sấu Mỹ",
     "Gấu",
-    "Bướm",
     "Mèo",
     "Báo săn",
     "Gà",
@@ -40,7 +40,6 @@
     "Người",
     "Lợn",
     "Bồ câu",
-    "Trăn",
     "Thỏ",
     "Cừu",
     "Tôm",
@@ -55,7 +54,6 @@
   "raw_classes": [
     "alligator",
     "bear",
-    "butterfly",
     "cat",
     "cheetah",
     "chicken",
@@ -80,7 +78,6 @@
     "person",
     "pig",
     "pigeon",
-    "python",
     "rabbit",
     "sheep",
     "shrimp",
@@ -92,5 +89,23 @@
     "turtle",
     "z_background"
   ],
-  "background_class": "z_background"
+  "background_class": "z_background",
+  "layer_names": [
+    {
+      "key": "stem",
+      "title": "1. Stem"
+    },
+    {
+      "key": "stage2",
+      "title": "2. Stage 2"
+    },
+    {
+      "key": "stage3",
+      "title": "3. Stage 3"
+    },
+    {
+      "key": "stage4",
+      "title": "4. Stage 4"
+    }
+  ]
 }

@@ -1,7 +1,7 @@
 {
   "name": "FaunaSight — Nhận diện Động vật Offline",
   "short_name": "FaunaSight",
-  "description": "Nhận diện 38 loài động vật trực tiếp trên trình duyệt với FaunaNet-384 (WebGPU / WASM Offline PWA).",
+  "description": "Nhận diện 36 loài động vật trực tiếp trên trình duyệt với FaunaNet-384 (WebGPU / WASM Offline PWA).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -17,7 +17,7 @@
     <header class="topbar">
       <div>
         <div class="brand-title">FaunaSight</div>
-        <div class="brand-sub">FaunaNet-384 · 38 lớp · 384×384 · Offline AI</div>
+        <div id="brandSub" class="brand-sub">FaunaNet-384 · 384×384 · Offline AI</div>
       </div>
       <div id="statusPill" class="status-pill">Đang khởi tạo...</div>
     </header>
@@ -26,6 +26,7 @@
       <video id="video" autoplay playsinline muted></video>
       <img id="photoPreview" class="photo-preview" alt="Ảnh đã chọn" hidden />
       <div id="reticle" class="reticle" aria-hidden="true"></div>
+      <div id="tapHint" class="tap-hint" hidden>Chạm vào khung để quét</div>
       <button id="backCamBtn" class="back-cam-btn" type="button" hidden>Quay lại Camera</button>
 
       <div class="zoom-bar" id="zoomBar">
@@ -69,17 +70,76 @@
       </div>
     </section>
 
+    <section class="scan-strip" aria-label="Chế độ quét và nhịp nghỉ">
+      <div class="mode-group">
+        <button id="modeAutoBtn" class="chip active" type="button">Tự động</button>
+        <button id="modeTapBtn" class="chip" type="button">Chạm để quét</button>
+      </div>
+      <div id="cooldownGroup" class="cooldown-group">
+        <button class="chip cd-chip" data-ms="500" type="button">0.5s</button>
+        <button class="chip cd-chip active" data-ms="800" type="button">0.8s</button>
+        <button class="chip cd-chip" data-ms="2000" type="button">2s</button>
+      </div>
+    </section>
+
     <section class="controls">
-      <button id="switchBtn" type="button">Đổi Camera</button>
+      <button id="switchBtn" type="button">Đổi Cam</button>
       <button id="pauseBtn" type="button">Tạm dừng</button>
       <button id="pickBtn" type="button">Chọn ảnh</button>
+      <button id="layerBtn" type="button" disabled>Layer</button>
     </section>
   </main>
+
+  <div id="layerModal" class="layer-modal" role="dialog" aria-modal="true" hidden>
+    <div class="layer-modal-head">
+      <div>
+        <div class="layer-modal-title">Soi Layer · FaunaNet-384</div>
+        <div id="layerLatency" class="layer-modal-sub">Đang trích xuất feature map...</div>
+      </div>
+      <button id="layerCloseBtn" class="layer-close-btn" type="button">Đóng</button>
+    </div>
+
+    <div class="layer-modal-body">
+      <div class="layer-hero">
+        <div class="overlay-stage">
+          <canvas id="overlayCanvas" width="384" height="384"></canvas>
+        </div>
+        <div class="overlay-controls">
+          <div id="layerTop3" class="layer-top3"></div>
+          <label class="toggle-row">
+            <input id="overlayToggle" type="checkbox" checked />
+            <span>Overlay bản đồ nhiệt (Inferno)</span>
+          </label>
+          <div class="overlay-select-row">
+            <button id="heatStage3Btn" class="chip active" type="button">Stage 3 (24×24)</button>
+            <button id="heatStage4Btn" class="chip" type="button">Stage 4 (12×12)</button>
+          </div>
+          <label class="alpha-row">
+            <span>Độ mờ nhiệt: <strong id="alphaVal">55%</strong></span>
+            <input id="alphaSlider" type="range" min="0" max="90" step="5" value="55" />
+          </label>
+        </div>
+      </div>
+
+      <div id="channelZoom" class="channel-zoom" hidden>
+        <div class="channel-zoom-head">
+          <span id="channelZoomTitle">Kênh</span>
+          <button id="channelZoomClose" class="chip" type="button">Thu nhỏ</button>
+        </div>
+        <div class="channel-zoom-body">
+          <canvas id="channelZoomCanvas" width="192" height="192"></canvas>
+          <div id="channelZoomMeta" class="channel-zoom-meta"></div>
+        </div>
+      </div>
+
+      <div class="layer-grid-caption">Lưới Feature Map 4 tầng × 8 kênh (chạm vào 1 ô để phóng to)</div>
+      <div id="layerGrid" class="layer-grid"></div>
+    </div>
+  </div>
 
   <input id="fileInput" type="file" accept="image/*" hidden />
   <canvas id="captureCanvas" width="384" height="384" hidden></canvas>
 
-  <script src="./vendor/ort/ort.webgpu.min.js"></script>
   <script defer src="./app.js"></script>
 </body>
 </html>
